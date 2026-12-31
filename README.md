@@ -3,6 +3,8 @@
 A clean, lightly glassmorphic TikTok downloader with four tools in one page.
 **Designed & built by UM4R F4ROOQ.**
 
+![TikTok Video Downloader screenshot](screenshot.svg)
+
 🔗 Live: https://tiktok-video-downloader-xi.vercel.app
 
 ## Features
