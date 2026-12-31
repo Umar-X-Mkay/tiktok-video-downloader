@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Video Downloader — Without Watermark | Video, Audio, Images, Profile</title>
+<meta name="description" content="Download TikTok videos without watermark in HD or SD, extract MP3 audio, download photo post images, or download videos from a whole TikTok profile. One click, direct download.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230a0a12'/%3E%3Cpath d='M62 18v38.5a14.5 14.5 0 1 1-10-13.7V30a24 24 0 1 0 19 23.6V36c4.6 3.4 10.2 5.4 16 5.6V28C78 27.4 70.6 23.6 66 18z' fill='%2325F4EE' transform='translate(-8,2) scale(0.92)'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#07070d; --cyan:#25F4EE; --pink:#FE2C55;
+  --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.09);
+  --border:rgba(255,255,255,.13); --text:#f4f4f8; --muted:#a7a7ba;
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden;
+}
+body::before,body::after{
+  content:""; position:fixed; border-radius:50%; filter:blur(110px); z-index:-1; opacity:.5;
+}
+body::before{width:480px;height:480px;background:#0e4a4d;top:-160px;left:-120px}
+body::after{width:460px;height:460px;background:#4d0e22;bottom:-180px;right:-120px}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;padding:26px 0 8px}
+.logo{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:clamp(26px,5vw,40px);letter-spacing:-.5px}
+.logo .note{font-size:1.05em;filter:drop-shadow(2px 2px 0 var(--pink)) drop-shadow(-2px -2px 0 var(--cyan))}
+.logo .grad{background:linear-gradient(90deg,var(--cyan),#fff 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{color:var(--muted);margin-top:10px;font-size:clamp(14px,2.6vw,17px)}
+.tagline b{color:var(--text)}
+.glass{
+  background:var(--glass); border:1px solid var(--border); border-radius:var(--radius);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 18px 50px rgba(0,0,0,.45);
+}
+.tool{margin-top:26px;padding:22px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mode-btn{
+  appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.04);
+  color:var(--muted);border-radius:16px;padding:14px 8px;cursor:pointer;text-align:center;
+  font:inherit;font-weight:700;font-size:14px;transition:.2s;line-height:1.35;
+}
+.mode-btn .ic{display:block;font-size:22px;margin-bottom:6px}
+.mode-btn small{display:block;font-weight:500;font-size:11.5px;opacity:.85;margin-top:2px}
+.mode-btn:hover{background:var(--glass-2);color:var(--text)}
+.mode-btn.active{
+  color:#fff;border-color:rgba(37,244,238,.55);
+  background:linear-gradient(150deg,rgba(37,244,238,.16),rgba(254,44,85,.16));
+  box-shadow:0 0 0 1px rgba(37,244,238,.25),0 10px 28px rgba(0,0,0,.4);
+}
+.paste-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.input-shell{
+  flex:1 1 320px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);
+  border:1px solid var(--border);border-radius:14px;padding:0 8px 0 16px;min-height:56px;
+}
+.input-shell:focus-within{border-color:rgba(37,244,238,.6);box-shadow:0 0 0 3px rgba(37,244,238,.15)}
+.input-shell input{
+  flex:1;background:none;border:none;outline:none;color:var(--text);
+  font:inherit;font-size:16px;min-width:0;padding:14px 0;
+}
+.input-shell input::placeholder{color:#6f6f84}
+.icon-btn{
+  appearance:none;border:1px solid var(--border);background:var(--glass-2);color:var(--text);
+  border-radius:10px;padding:9px 13px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;
+}
+.icon-btn:hover{border-color:rgba(37,244,238,.5)}
+.go-btn{
+  appearance:none;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:16px;color:#fff;
+  padding:0 30px;min-height:56px;border-radius:14px;flex:0 1 auto;
+  background:linear-gradient(90deg,#0fbdb6,var(--pink));
+  box-shadow:0 12px 30px rgba(254,44,85,.35);transition:.2s;
+}
+.go-btn:hover{transform:translateY(-1px);box-shadow:0 16px 36px rgba(254,44,85,.45)}
+.go-btn:disabled{opacity:.55;cursor:wait;transform:none}
+.hint{color:var(--muted);font-size:13px;margin-top:12px;text-align:center}
+.history{display:none;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.history.show{display:flex}
+.history span{color:var(--muted);font-size:12.5px;align-self:center}
+.chip{
+  appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted);
+  border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;max-width:280px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.chip:hover{color:var(--text);border-color:rgba(37,244,238,.5)}
+.status{display:none;margin-top:18px;padding:16px 18px;border-radius:14px;font-size:15px;line-height:1.5}
+.status.show{display:block}
+.status.error{background:rgba(254,44,85,.12);border:1px solid rgba(254,44,85,.45)}
+.status.info{background:rgba(37,244,238,.08);border:1px solid rgba(37,244,238,.35)}
+.status button{margin-left:10px}
+.spinner{
+  display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:9px;
+  border:2.5px solid rgba(255,255,255,.25);border-top-color:var(--cyan);animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result{display:none;margin-top:22px}
+.result.show{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.result-grid{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+.preview{border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--border)}
+.preview video{width:100%;max-height:520px;display:block;background:#000}
+.preview img{width:100%;display:block}
+.author{display:flex;gap:12px;align-items:center}
+.author img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(37,244,238,.5)}
+.author .name{font-weight:800;font-size:17px}
+.author .handle{color:var(--muted);font-size:14px}
+.post-title{margin-top:14px;line-height:1.55;color:#e6e6f0;word-break:break-word}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:14px}
+.stats b{color:var(--text)}
+.dl-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.dl-btn{
+  appearance:none;border:none;cursor:pointer;font:inherit;font-weight:800;font-size:15px;color:#fff;
+  padding:15px 22px;border-radius:14px;transition:.2s;position:relative;overflow:hidden;flex:1 1 200px;
+}
+.dl-btn.hd{background:linear-gradient(90deg,#0fbdb6,#12d6cf);box-shadow:0 10px 26px rgba(37,244,238,.28);color:#03292b}
+.dl-btn.sd{background:linear-gradient(90deg,var(--pink),#ff5c7a);box-shadow:0 10px 26px rgba(254,44,85,.32)}
+.dl-btn.alt{background:var(--glass-2);border:1px solid var(--border);color:var(--text);box-shadow:none}
+.dl-btn:hover{transform:translateY(-1px)}
+.dl-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.dl-btn .bar{position:absolute;left:0;bottom:0;height:4px;background:rgba(255,255,255,.85);width:0;transition:width .2s}
+.audio-box{margin-top:18px;padding:16px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--border)}
+.audio-box .song{font-weight:700;margin-bottom:10px}
+.audio-box .song span{color:var(--muted);font-weight:500}
+.audio-box audio{width:100%}
+.images-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:18px}
+.img-card{border-radius:14px;overflow:hidden;border:1px solid var(--border);background:rgba(0,0,0,.3)}
+.img-card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.img-card button{width:100%;border-radius:0;padding:12px;font-size:14px}
+.profile-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.profile-head img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid rgba(254,44,85,.55)}
+.profile-head .pname{font-size:23px;font-weight:800}
+.profile-head .phandle{color:var(--muted)}
+.profile-head .pbio{color:#d8d8e6;margin-top:6px;max-width:560px;line-height:1.5}
+.profile-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.profile-bar .count{color:var(--muted);font-size:14px;margin-right:auto}
+.profile-bar .count b{color:var(--text)}
+.videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;margin-top:18px}
+.vcard{border-radius:16px;overflow:hidden;border:1px solid var(--border);background:rgba(255,255,255,.04);display:flex;flex-direction:column}
+.vcard .thumb{position:relative;background:#000;aspect-ratio:3/4}
+.vcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vcard .thumb .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.72);padding:3px 8px;border-radius:8px;font-size:12px;font-weight:700}
+.vcard .thumb .pick{position:absolute;left:8px;top:8px;width:24px;height:24px;accent-color:var(--pink);cursor:pointer}
+.vcard .vtitle{padding:10px 12px 4px;font-size:13px;line-height:1.45;color:#e2e2ee;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px;word-break:break-word}
+.vcard .vstats{padding:2px 12px 10px;color:var(--muted);font-size:12.5px}
+.vcard .vactions{display:flex;gap:8px;padding:0 10px 12px;margin-top:auto}
+.vcard .vactions button{flex:1;padding:11px 6px;font-size:13.5px;border-radius:11px}
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.panel{padding:24px}
+.panel h2{font-size:19px;margin-bottom:14px}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:9px 0 9px 44px;position:relative;color:#dcdcea;line-height:1.55}
+.steps li::before{
+  content:counter(s);position:absolute;left:0;top:7px;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;font-weight:800;font-size:14px;color:#03292b;
+  background:linear-gradient(135deg,var(--cyan),#8ff7f2);
+}
+details{border-bottom:1px solid var(--border);padding:13px 0}
+details:last-child{border-bottom:none}
+details summary{cursor:pointer;font-weight:700;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";float:right;color:var(--cyan);font-weight:800}
+details[open ] summary::after{content:"–"}
+details p{color:var(--muted);line-height:1.6;margin-top:9px;font-size:14.5px}
+footer{text-align:center;color:var(--muted);margin-top:36px;font-size:14px;line-height:1.8}
+footer .credit{color:var(--text);font-weight:700}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:50;
+  background:rgba(16,16,26,.92);border:1px solid rgba(37,244,238,.5);color:#fff;
+  padding:13px 22px;border-radius:999px;font-weight:700;font-size:14.5px;transition:.3s;
+  box-shadow:0 16px 40px rgba(0,0,0,.55);max-width:92vw;text-align:center;
+}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:760px){
+  .modes{grid-template-columns:repeat(2,1fr)}
+  .result-grid{grid-template-columns:1fr}
+  .preview{max-width:340px;margin:0 auto;width:100%}
+  .sections{grid-template-columns:1fr}
+  .go-btn{flex:1 1 100%}
+  .tool{padding:16px}
+  .videos-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span class="note">♪</span><span class="grad">TikTok Downloader</span></div>
+    <p class="tagline">Download TikTok <b>videos without watermark</b>, <b>audio</b>, <b>images</b> &amp; <b>whole profiles</b> — one click, direct download.</p>
+  </header>
+
+  <main class="glass tool">
+    <nav class="modes" id="modes">
+      <button class="mode-btn active" data-mode="video"><span class="ic">🎬</span>Video<small>Without watermark</small></button>
+      <button class="mode-btn" data-mode="audio"><span class="ic">🎵</span>Audio<small>MP3 extractor</small></button>
+      <button class="mode-btn" data-mode="images"><span class="ic">🖼️</span>Images<small>Photo posts</small></button>
+      <button class="mode-btn" data-mode="profile"><span class="ic">👤</span>Profile<small>All videos</small></button>
+    </nav>
+
+    <div class="paste-row">
+      <div class="input-shell">
+        <input id="input" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Paste a TikTok video link here…">
+        <button class="icon-btn" id="pasteBtn" type="button">📋 Paste</button>
+        <button class="icon-btn" id="clearBtn" type="button">✕</button>
+      </div>
+      <button class="go-btn" id="goBtn" type="button">Download</button>
+    </div>
+    <p class="hint" id="hint">Works with tiktok.com links and vm / vt short links. You can paste the whole share text too.</p>
+    <div class="history" id="history"></div>
+
+    <div class="status" id="status"></div>
+    <section class="result" id="result"></section>
+  </main>
+
+  <div class="sections">
+    <section class="glass panel">
+      <h2 id="howTitle">How to download a TikTok video without watermark</h2>
+      <ol class="steps" id="howSteps"></ol>
+    </section>
+    <section class="glass panel">
+      <h2>FAQ</h2>
+      <details><summary>Is the video really without watermark?</summary>
+        <p>Yes. We fetch the original clean file (HD when available, plus an SD option), so there is no TikTok logo or username overlay on the downloaded video.</p></details>
+      <details><summary>Why does the download save directly?</summary>
+        <p>One click on Download HD or SD saves the file straight to your device. You stay on this page — no video player page and no three-dots menu.</p></details>
+      <details><summary>Can I download a whole profile?</summary>
+        <p>Yes. Open the Profile tab, enter an @username, then use Load More or Load Whole Profile. Tick the videos you want (or Select All) and press Download Selected.</p></details>
+      <details><summary>Does it work for photo / slideshow posts?</summary>
+        <p>Yes. Paste the photo post link in the Images tab to download every picture, one by one or all together. The post's audio is available too.</p></details>
+      <details><summary>It says the resolver is busy. What now?</summary>
+        <p>The free resolver allows about one request per second. Wait a few seconds and tap Retry — your link stays filled in.</p></details>
+    </section>
+  </div>
+
+  <footer>
+    <div class="credit">Designed &amp; built by UM4R F4ROOQ</div>
+    <div>Please only download content you own or have permission to use. Not affiliated with TikTok.</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const inputEl = $("#input"), goBtn = $("#goBtn"), statusEl = $("#status"),
+      resultEl = $("#result"), hintEl = $("#hint"), toastEl = $("#toast");
+let mode = "video";
+let lastPost = null;      // { url, data }
+let profileState = null;  // { handle, profile, videos:[], cursor, hasMore, selected:Set, loadingAll, stopAll }
+
+const MODE_META = {
+  video:  { placeholder: "Paste a TikTok video link here…", go: "Download",
+            hint: "Works with tiktok.com links and vm / vt short links. You can paste the whole share text too.",
+            how: "How to download a TikTok video without watermark",
+            steps: ["Copy the video link from TikTok (Share → Copy link).",
+                    "Paste it above and press Download.",
+                    "Preview the video, then tap Download HD or SD — the clean file saves directly, no watermark."] },
+  audio:  { placeholder: "Paste a TikTok link to extract its audio…", go: "Get Audio",
+            hint: "Paste any TikTok video or photo post link and we will extract its sound as MP3.",
+            how: "How to download TikTok audio (MP3)",
+            steps: ["Copy the link of the TikTok with the sound you want.",
+                    "Paste it above and press Get Audio.",
+                    "Preview the song, then tap Download MP3 — it saves directly to your device."] },
+  images: { placeholder: "Paste a TikTok photo / slideshow post link…", go: "Get Images",
+            hint: "For TikTok photo posts and slideshows — download every picture in the post.",
+            how: "How to download TikTok images",
+            steps: ["Copy the link of a TikTok photo / slideshow post.",
+                    "Paste it above and press Get Images.",
+                    "Download each picture, or tap Download All Images to save them one after another."] },
+  profile:{ placeholder: "Enter a TikTok @username or profile link…", go: "Load Profile",
+            hint: "Example: @tiktok or https://www.tiktok.com/@tiktok — then load more or the whole profile.",
+            how: "How to download a whole TikTok profile",
+            steps: ["Enter the @username or paste the profile link, then press Load Profile.",
+                    "Use Load More, or Load Whole Profile to fetch every video (you can stop anytime).",
+                    "Tick videos or Select All, then Download Selected — each saves directly without watermark."] },
+};
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toastEl.classList.remove("show"), 3200);
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function fmtNum(n) {
+  n = Number(n) || 0;
+  if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+  return String(n);
+}
+function fmtDur(s) {
+  s = Math.round(Number(s) || 0);
+  if (!s) return "";
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function fmtSize(b) {
+  b = Number(b) || 0;
+  return b ? " · " + (b / 1048576).toFixed(1) + " MB" : "";
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function showStatus(kind, html) {
+  statusEl.className = "status show " + kind;
+  statusEl.innerHTML = html;
+}
+function hideStatus() { statusEl.className = "status"; statusEl.innerHTML = ""; }
+function showError(msg, retryFn) {
+  showStatus("error", esc(msg) + (retryFn ? ' <button class="icon-btn" id="retryBtn" type="button">Retry</button>' : ""));
+  if (retryFn) $("#retryBtn").addEventListener("click", retryFn);
+}
+
+function extractUrl(text) {
+  const m = String(text || "").match(/https?:\/\/[^\s"'<>]+/i);
+  return m ? m[0].replace(/[),.]+$/, "") : String(text || "").trim();
+}
+function parseInput(raw) {
+  const text = String(raw || "").trim();
+  const url = extractUrl(text);
+  const profileMatch = url.match(/tiktok\.com\/@([A-Za-z0-9._]+)\/?(?:[?#].*)?$/i);
+  if (profileMatch) return { type: "profile", handle: profileMatch[1] };
+  if (/^@?[A-Za-z0-9._]{2,64}$/.test(text) && !/tiktok/i.test(text))
+    return { type: "profile", handle: text.replace(/^@/, "") };
+  if (/tiktok\.com/i.test(url)) return { type: "post", url };
+  return { type: "invalid" };
+}
+
+// ---------- history ----------
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem("ttdl-history") || "[]"); }
+  catch { return []; }
+}
+function saveHistory(entry) {
+  let h = loadHistory().filter((x) => x !== entry);
+  h.unshift(entry);
+  h = h.slice(0, 6);
+  try { localStorage.setItem("ttdl-history", JSON.stringify(h)); } catch {}
+  renderHistory();
+}
+function renderHistory() {
+  const h = loadHistory();
+  const box = $("#history");
+  if (!h.length) { box.className = "history"; box.innerHTML = ""; return; }
+  box.className = "history show";
+  box.innerHTML = "<span>Recent:</span>" + h.map((x) =>
+    '<button class="chip" type="button" data-h="' + esc(x) + '">' + esc(x) + "</button>").join("");
+  box.querySelectorAll(".chip").forEach((c) =>
+    c.addEventListener("click", () => { inputEl.value = c.dataset.h; run(); }));
+}
+
+// ---------- mode switching ----------
+function setMode(m, focus) {
+  mode = m;
+  document.querySelectorAll(".mode-btn").forEach((b) =>
+    b.classList.toggle("active", b.dataset.mode === m));
+  const meta = MODE_META[m];
+  inputEl.placeholder = meta.placeholder;
+  goBtn.textContent = meta.go;
+  hintEl.textContent = meta.hint;
+  $("#howTitle").textContent = meta.how;
+  $("#howSteps").innerHTML = meta.steps.map((s) => "<li>" + esc(s) + "</li>").join("");
+  if (focus) inputEl.focus();
+}
+document.querySelectorAll(".mode-btn").forEach((b) =>
+  b.addEventListener("click", () => setMode(b.dataset.mode, true)));
+
+$("#clearBtn").addEventListener("click", () => { inputEl.value = ""; inputEl.focus(); });
+$("#pasteBtn").addEventListener("click", async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t) { inputEl.value = t.trim(); toast("Pasted from clipboard"); }
+    else toast("Clipboard is empty");
+  } catch { toast("Clipboard blocked — long-press the box and paste"); inputEl.focus(); }
+});
+inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+goBtn.addEventListener("click", run);
+
+// ---------- resolving a post ----------
+async function resolveViaServer(url) {
+  const res = await fetch("/api/resolve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+  const json = await res.json().catch(() => null);
+  if (!json || !json.ok) throw new Error((json && json.error) || "Server resolver failed.");
+  return json.data;
+}
+async function resolveDirect(url) {
+  // Browser-direct fallback: visitor's own IP, TikWM sends CORS *.
+  const res = await fetch(
+    "https://www.tikwm.com/api/?url=" + encodeURIComponent(url) + "&hd=1");
+  const json = await res.json().catch(() => null);
+  if (!json || json.code !== 0 || !json.data)
+    throw new Error((json && json.msg) || "Direct resolver failed.");
+  const d = json.data;
+  return {
+    id: d.id || "", title: d.title || "", cover: d.cover || d.origin_cover || "",
+    duration: d.duration || 0, play: d.play || "", hdplay: d.hdplay || "",
+    size: d.size || 0, hd_size: d.hd_size || 0, music: d.music || "",
+    music_info: d.music_info || null,
+    images: Array.isArray(d.images) ? d.images : [],
+    author: d.author || null,
+    digg_count: d.digg_count || 0, comment_count: d.comment_count || 0,
+    share_count: d.share_count || 0, play_count: d.play_count || 0,
+    create_time: d.create_time || 0,
+  };
+}
+let lastResolveAt = 0;
+async function resolvePost(url) {
+  const wait = 1100 - (Date.now() - lastResolveAt);
+  if (wait > 0) await sleep(wait);
+  lastResolveAt = Date.now();
+  try {
+    return await resolveViaServer(url);
+  } catch (e1) {
+    try {
+      return await resolveDirect(url);
+    } catch (e2) {
+      throw new Error(
+        /limit|busy/i.test(e1.message + e2.message)
+          ? "The resolver is busy right now (rate limit). Wait a few seconds and tap Retry."
+          : "Could not fetch this post. It may be private, deleted, or the link is wrong.");
+    }
+  }
+}
+
+// ---------- direct download (one click = file saves, no player page) ----------
+async function fetchBlobWithProgress(url, onProgress) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const total = Number(res.headers.get("content-length") || 0);
+  if (!res.body || !res.body.getReader) return await res.blob();
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    if (total && onProgress) onProgress(Math.min(99, Math.round((received / total) * 100)));
+  }
+  return new Blob(chunks, { type: res.headers.get("content-type") || "application/octet-stream" });
+}
+function saveBlob(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+// mediaUrl: direct CDN link. refresh: optional async fn returning a fresh
+// mediaUrl if the first attempt fails (expired link). Never opens raw media.
+async function directDownload(btn, mediaUrl, filename, refresh) {
+  if (!mediaUrl && !refresh) { toast("No file available for this download."); return false; }
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  const setLabel = (t, pct) => {
+    btn.innerHTML = esc(t) + '<span class="bar" style="width:' + (pct || 0) + '%"></span>';
+  };
+  const attempt = async (url) => {
+    setLabel("Preparing…", 5);
+    try {
+      return await fetchBlobWithProgress(url, (p) => setLabel("Downloading… " + p + "%", p));
+    } catch (e) {
+      // Fallback: same-origin proxy with Content-Disposition attachment.
+      setLabel("Downloading…", 15);
+      return await fetchBlobWithProgress(
+        "/api/download?url=" + encodeURIComponent(url) +
+        "&filename=" + encodeURIComponent(filename),
+        (p) => setLabel("Downloading… " + p + "%", p));
+    }
+  };
+  try {
+    let blob;
+    try {
+      blob = await attempt(mediaUrl);
+    } catch (e) {
+      if (!refresh) throw e;
+      setLabel("Refreshing link…", 8);
+      const fresh = await refresh();
+      if (!fresh) throw e;
+      blob = await attempt(fresh);
+    }
+    saveBlob(blob, filename);
+    setLabel("Saved ✓", 100);
+    toast("Saved " + filename);
+    setTimeout(() => { btn.innerHTML = original; btn.disabled = false; }, 2200);
+    return true;
+  } catch (e) {
+    btn.innerHTML = original;
+    btn.disabled = false;
+    toast("Download failed — please tap again to retry.");
+    return false;
+  }
+}
+function fileBase(data) {
+  const author = (data.author && data.author.unique_id) || "tiktok";
+  return "@" + author + "-" + (data.id || "post");
+}
+function refreshFor(postUrl, pick) {
+  return async () => {
+    const fresh = await resolvePost(postUrl);
+    if (lastPost && lastPost.url === postUrl) lastPost.data = fresh;
+    return pick(fresh);
+  };
+}
+
+// ---------- post result rendering ----------
+function renderPost(url, data) {
+  lastPost = { url, data };
+  const isPhoto = data.images && data.images.length > 0;
+  const author = data.author || {};
+  const base = fileBase(data);
+  let preview = "";
+  if (!isPhoto && (data.play || data.hdplay)) {
+    preview = '<div class="preview"><video controls playsinline preload="metadata"' +
+      (data.cover ? ' poster="' + esc(data.cover) + '"' : "") +
+      ' src="' + esc(data.play || data.hdplay) + '"></video></div>';
+  } else if (data.cover) {
+    preview = '<div class="preview"><img alt="Post cover" src="' + esc(data.cover) + '"></div>';
+  }
+  const stats =
+    '<div class="stats">' +
+    (data.play_count ? "<span>▶ <b>" + fmtNum(data.play_count) + "</b> views</span>" : "") +
+    "<span>❤️ <b>" + fmtNum(data.digg_count) + "</b></span>" +
+    "<span>💬 <b>" + fmtNum(data.comment_count) + "</b></span>" +
+    "<span>↗ <b>" + fmtNum(data.share_count) + "</b></span>" +
+    (data.duration ? "<span>⏱ <b>" + fmtDur(data.duration) + "</b></span>" : "") +
+    (isPhoto ? "<span>🖼️ <b>" + data.images.length + "</b> photos</span>" : "") +
+    "</div>";
+
+  let actions = "";
+  if (!isPhoto) {
+    actions += '<div class="dl-row">';
+    if (data.hdplay)
+      actions += '<button class="dl-btn hd" id="dlHd" type="button">⬇ Download HD · No Watermark' + fmtSize(data.hd_size) + "</button>";
+    if (data.play)
+      actions += '<button class="dl-btn sd" id="dlSd" type="button">⬇ Download SD · No Watermark' + fmtSize(data.size) + "</button>";
+    actions += "</div>";
+  }
+  if (data.music) {
+    const mi = data.music_info || {};
+    actions +=
+      '<div class="audio-box"><div class="song">🎵 ' + esc(mi.title || "Original sound") +
+      (mi.author ? " <span>· " + esc(mi.author) + "</span>" : "") + "</div>" +
+      '<audio controls preload="none" src="' + esc(data.music) + '"></audio>' +
+      '<div class="dl-row"><button class="dl-btn alt" id="dlMp3" type="button">⬇ Download MP3 Audio</button></div></div>';
+  }
+  let imagesHtml = "";
+  if (isPhoto) {
+    imagesHtml =
+      '<div class="dl-row"><button class="dl-btn hd" id="dlAllImgs" type="button">⬇ Download All ' +
+      data.images.length + " Images</button></div>" +
+      '<div class="images-grid">' +
+      data.images.map((src, i) =>
+        '<div class="img-card"><img loading="lazy" alt="Photo ' + (i + 1) + '" src="' + esc(src) + '">' +
+        '<button class="dl-btn sd img-dl" data-i="' + i + '" type="button">⬇ Photo ' + (i + 1) + "</button></div>"
+      ).join("") + "</div>";
+  }
+  const note =
+    mode === "images" && !isPhoto
+      ? '<p class="hint" style="text-align:left">This is a video post, not a photo post — you can download the video or its audio below.</p>'
+      : mode === "video" && isPhoto
+      ? '<p class="hint" style="text-align:left">This is a photo post — download its images and audio below.</p>'
+      : mode === "audio" && !data.music
+      ? '<p class="hint" style="text-align:left">No separate audio track was found for this post.</p>'
+      : "";
+
+  resultEl.innerHTML =
+    '<div class="result-grid"><div>' + preview + "</div><div>" +
+    '<div class="author">' +
+    (author.avatar ? '<img alt="" src="' + esc(author.avatar) + '">' : "") +
+    '<div><div class="name">' + esc(author.nickname || "TikTok creator") + "</div>" +
+    '<div class="handle">@' + esc(author.unique_id || "") + "</div></div></div>" +
+    (data.title ? '<p class="post-title">' + esc(data.title) + "</p>" : "") +
+    stats + note + actions +
+    '<div class="dl-row"><button class="icon-btn" id="copyLink" type="button">🔗 Copy post link</button></div>' +
+    "</div></div>" + imagesHtml;
+  resultEl.className = "result show";
+
+  const hd = $("#dlHd"), sd = $("#dlSd"), mp3 = $("#dlMp3");
+  if (hd) hd.addEventListener("click", () =>
+    directDownload(hd, data.hdplay, base + "-hd.mp4", refreshFor(url, (d) => d.hdplay)));
+  if (sd) sd.addEventListener("click", () =>
+    directDownload(sd, data.play, base + "-sd.mp4", refreshFor(url, (d) => d.play)));
+  if (mp3) mp3.addEventListener("click", () =>
+    directDownload(mp3, data.music, base + ".mp3", refreshFor(url, (d) => d.music)));
+  resultEl.querySelectorAll(".img-dl").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.dataset.i);
+      directDownload(btn, data.images[i], base + "-photo-" + (i + 1) + ".jpg",
+        refreshFor(url, (d) => d.images && d.images[i]));
+    });
+  });
+  const all = $("#dlAllImgs");
+  if (all) all.addEventListener("click", async () => {
+    all.disabled = true;
+    const btns = resultEl.querySelectorAll(".img-dl");
+    for (let i = 0; i < data.images.length; i++) {
+      all.textContent = "Downloading image " + (i + 1) + " of " + data.images.length + "…";
+      await directDownload(btns[i], data.images[i], base + "-photo-" + (i + 1) + ".jpg",
+        refreshFor(url, (d) => d.images && d.images[i]));
+      await sleep(450);
+    }
+    all.textContent = "Saved ✓ All images";
+    setTimeout(() => { all.disabled = false; all.textContent = "⬇ Download All " + data.images.length + " Images"; }, 2200);
+  });
+  $("#copyLink").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(url); toast("Post link copied"); }
+    catch { toast("Copy failed — the link is in the box above"); }
+  });
+  resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function handlePost(url) {
+  showStatus("info", '<span class="spinner"></span>Fetching your TikTok post…');
+  try {
+    const data = await resolvePost(url);
+    hideStatus();
+    renderPost(url, data);
+  } catch (e) {
+    showError(e.message, () => handlePost(url));
+  }
+}
+
+// ---------- profile mode ----------
+async function profilePageDirect(handle, cursor, count) {
+  // Browser-direct TikWM: works from residential IPs even when datacenter
+  // IPs are challenged. CORS is * on success responses.
+  const res = await fetch(
+    "https://www.tikwm.com/api/user/posts?unique_id=" + encodeURIComponent(handle) +
+    "&count=" + count + "&cursor=" + encodeURIComponent(cursor) + "&web=1&hd=1");
+  const json = await res.json().catch(() => null);
+  if (!json || json.code !== 0 || !json.data || !Array.isArray(json.data.videos))
+    throw new Error("direct profile failed");
+  return {
+    videos: json.data.videos.map((v) => ({
+      id: v.video_id || v.id || "", title: v.title || "", cover: v.cover || "",
+      duration: v.duration || 0, play: v.play || "", hdplay: v.hdplay || "",
+      music: v.music || "", images: Array.isArray(v.images) ? v.images : [],
+      digg_count: v.digg_count || 0, comment_count: v.comment_count || 0,
+      share_count: v.share_count || 0, play_count: v.play_count || 0,
+      create_time: v.create_time || 0,
+    })),
+    cursor: String(json.data.cursor != null ? json.data.cursor : ""),
+    hasMore: !!json.data.hasMore,
+  };
+}
+async function profilePageServer(handle, cursor, count) {
+  const secUid = profileState && profileState.sec_uid
+    ? "&sec_uid=" + encodeURIComponent(profileState.sec_uid) : "";
+  const res = await fetch(
+    "/api/profile?unique_id=" + encodeURIComponent(handle) +
+    "&cursor=" + encodeURIComponent(cursor) + "&count=" + count + secUid);
+  const json = await res.json().catch(() => null);
+  if (!json || !json.ok) throw new Error((json && json.error) || "Server profile failed.");
+  return json;
+}
+async function fetchProfilePage(handle, cursor, count, wantHeader) {
+  // Header + first page: server (reliable header). Videos: direct first
+  // when paging, server fallback; first page merges both sources.
+  if (wantHeader) {
+    let server = null, direct = null;
+    try { server = await profilePageServer(handle, cursor, count); } catch (e) {}
+    if (!server || !server.videos || !server.videos.length) {
+      try { direct = await profilePageDirect(handle, cursor, count); } catch (e) {}
+    }
+    if (!server && !direct)
+      throw new Error("Could not load this profile. Check the username is correct and public, then retry.");
+    const page = server && server.videos && server.videos.length ? server : direct;
+    return {
+      profile: server ? server.profile : null,
+      sec_uid: server ? (server.sec_uid || (server.profile && server.profile.sec_uid) || "") : "",
+      videos: page.videos || [],
+      cursor: page.cursor || "",
+      hasMore: !!page.hasMore,
+    };
+  }
+  try {
+    const server = await profilePageServer(handle, cursor, count);
+    if (server.videos && server.videos.length) return server;
+    throw new Error("empty page");
+  } catch (e) {
+    return await profilePageDirect(handle, cursor, count);
+  }
+}
+
+function profileCard(v, handle) {
+  const checked = profileState.selected.has(v.id) ? " checked" : "";
+  return '<article class="vcard" data-id="' + esc(v.id) + '">' +
+    '<div class="thumb">' +
+    (v.cover ? '<img loading="lazy" alt="" src="' + esc(v.cover) + '">' : "") +
+    '<input class="pick" type="checkbox" data-pick="' + esc(v.id) + '"' + checked + ' aria-label="Select video">' +
+    (v.duration ? '<span class="dur">' + fmtDur(v.duration) + "</span>" : "") +
+    "</div>" +
+    '<div class="vtitle">' + esc(v.title || ("Video by @" + handle)) + "</div>" +
+    '<div class="vstats">❤️ ' + fmtNum(v.digg_count) +
+    (v.play_count ? " · ▶ " + fmtNum(v.play_count) : "") + "</div>" +
+    '<div class="vactions">' +
+    '<button class="dl-btn sd v-dl" data-id="' + esc(v.id) + '" type="button">⬇ Video</button>' +
+    '<button class="dl-btn alt a-dl" data-id="' + esc(v.id) + '" type="button">🎵 MP3</button>' +
+    "</div></article>";
+}
+
+function renderProfile() {
+  const st = profileState;
+  const p = st.profile || {};
+  const total = p.video_count ? " of " + fmtNum(p.video_count) : "";
+  resultEl.innerHTML =
+    '<div class="profile-head">' +
+    (p.avatar ? '<img alt="" src="' + esc(p.avatar) + '">' : "") +
+    "<div>" +
+    '<div class="pname">' + esc(p.nickname || st.handle) + (p.verified ? " ✔️" : "") + "</div>" +
+    '<div class="phandle">@' + esc(p.unique_id || st.handle) + "</div>" +
+    (p.signature ? '<div class="pbio">' + esc(p.signature) + "</div>" : "") +
+    '<div class="stats">' +
+    (p.follower_count ? "<span><b>" + fmtNum(p.follower_count) + "</b> followers</span>" : "") +
+    (p.following_count ? "<span><b>" + fmtNum(p.following_count) + "</b> following</span>" : "") +
+    (p.heart_count ? "<span><b>" + fmtNum(p.heart_count) + "</b> likes</span>" : "") +
+    (p.video_count ? "<span><b>" + fmtNum(p.video_count) + "</b> videos</span>" : "") +
+    "</div></div></div>" +
+    '<div class="profile-bar">' +
+    '<span class="count" id="profileCount"><b>' + st.videos.length + "</b> videos loaded" + total +
+    " · <b>" + st.selected.size + "</b> selected</span>" +
+    '<button class="icon-btn" id="selectAll" type="button">Select All</button>' +
+    '<button class="icon-btn" id="selectNone" type="button">Clear</button>' +
+    (st.hasMore && !st.loadingAll
+      ? '<button class="icon-btn" id="loadMore" type="button">Load More</button>' +
+        '<button class="icon-btn" id="loadAll" type="button">Load Whole Profile</button>'
+      : "") +
+    (st.loadingAll
+      ? '<button class="icon-btn" id="stopAll" type="button">⏹ Stop Loading</button>' : "") +
+    '<button class="go-btn" id="dlSelected" type="button" style="min-height:46px;padding:0 22px">⬇ Download Selected (' +
+    st.selected.size + ")</button>" +
+    "</div>" +
+    '<div class="videos-grid" id="videosGrid">' +
+    st.videos.map((v) => profileCard(v, st.handle)).join("") +
+    "</div>" +
+    (!st.videos.length
+      ? '<p class="hint">No videos could be listed for this profile right now. Tap Load Profile again to retry.</p>'
+      : "");
+  resultEl.className = "result show";
+  wireProfile();
+}
+function updateProfileBar() {
+  const st = profileState;
+  const c = $("#profileCount");
+  if (c) {
+    const total = st.profile && st.profile.video_count
+      ? " of " + fmtNum(st.profile.video_count) : "";
+    c.innerHTML = "<b>" + st.videos.length + "</b> videos loaded" + total +
+      " · <b>" + st.selected.size + "</b> selected";
+  }
+  const dl = $("#dlSelected");
+  if (dl && !st.downloading) dl.textContent = "⬇ Download Selected (" + st.selected.size + ")";
+}
+function appendProfileCards(newVideos) {
+  const grid = $("#videosGrid");
+  if (!grid) { renderProfile(); return; }
+  const tmp = document.createElement("div");
+  tmp.innerHTML = newVideos.map((v) => profileCard(v, profileState.handle)).join("");
+  while (tmp.firstChild) grid.appendChild(tmp.firstChild);
+  wireProfileCards(grid);
+  updateProfileBar();
+}
+async function downloadProfileItem(btn, video, kind) {
+  const st = profileState;
+  const base = "@" + st.handle + "-" + video.id;
+  const postUrl = "https://www.tiktok.com/@" + st.handle + "/video/" + video.id;
+  if (kind === "video") {
+    const url = video.hdplay || video.play || "";
+    return directDownload(btn, url, base + (video.hdplay ? "-hd.mp4" : ".mp4"),
+      async () => { const d = await resolvePost(postUrl); return d.hdplay || d.play; });
+  }
+  return directDownload(btn, video.music || "", base + ".mp3",
+    async () => { const d = await resolvePost(postUrl); return d.music; });
+}
+function wireProfileCards(scope) {
+  scope.querySelectorAll("[data-pick]").forEach((cb) => {
+    if (cb._wired) return; cb._wired = true;
+    cb.addEventListener("change", () => {
+      if (cb.checked) profileState.selected.add(cb.dataset.pick);
+      else profileState.selected.delete(cb.dataset.pick);
+      updateProfileBar();
+    });
+  });
+  scope.querySelectorAll(".v-dl,.a-dl").forEach((btn) => {
+    if (btn._wired) return; btn._wired = true;
+    btn.addEventListener("click", () => {
+      const v = profileState.videos.find((x) => x.id === btn.dataset.id);
+      if (v) downloadProfileItem(btn, v, btn.classList.contains("v-dl") ? "video" : "audio");
+    });
+  });
+}
+async function loadMoreProfile() {
+  const st = profileState;
+  if (!st.hasMore || st.loadingPage) return;
+  st.loadingPage = true;
+  try {
+    const page = await fetchProfilePage(st.handle, st.cursor, 15, false);
+    const seen = new Set(st.videos.map((v) => v.id));
+    const fresh = (page.videos || []).filter((v) => v.id && !seen.has(v.id));
+    st.videos.push(...fresh);
+    st.cursor = page.cursor || "";
+    st.hasMore = !!page.hasMore && fresh.length > 0;
+    appendProfileCards(fresh);
+    if (!st.hasMore) renderProfile();
+  } catch (e) {
+    toast(e.message || "Could not load more videos.");
+    st.hasMore = false;
+    renderProfile();
+  } finally {
+    st.loadingPage = false;
+  }
+}
+async function loadWholeProfile() {
+  const st = profileState;
+  st.loadingAll = true;
+  st.stopAll = false;
+  renderProfile();
+  let guard = 0;
+  while (st.hasMore && !st.stopAll && guard < 400) {
+    guard++;
+    await loadMoreProfile();
+    const c = $("#profileCount");
+    if (c && st.loadingAll)
+      c.innerHTML = '<span class="spinner"></span>Loading whole profile… <b>' +
+        st.videos.length + "</b> videos so far";
+    await sleep(1150); // respect resolver rate limit
+  }
+  st.loadingAll = false;
+  renderProfile();
+  toast(st.stopAll ? "Stopped — " + st.videos.length + " videos loaded"
+                   : "Whole profile loaded: " + st.videos.length + " videos");
+}
+function wireProfile() {
+  const st = profileState;
+  wireProfileCards(resultEl);
+  const sa = $("#selectAll"), sn = $("#selectNone"),
+        lm = $("#loadMore"), la = $("#loadAll"),
+        stop = $("#stopAll"), dl = $("#dlSelected");
+  if (sa) sa.addEventListener("click", () => {
+    st.videos.forEach((v) => st.selected.add(v.id));
+    resultEl.querySelectorAll("[data-pick]").forEach((cb) => (cb.checked = true));
+    updateProfileBar();
+  });
+  if (sn) sn.addEventListener("click", () => {
+    st.selected.clear();
+    resultEl.querySelectorAll("[data-pick]").forEach((cb) => (cb.checked = false));
+    updateProfileBar();
+  });
+  if (lm) lm.addEventListener("click", async () => {
+    lm.disabled = true; lm.textContent = "Loading…";
+    await loadMoreProfile();
+    if (document.body.contains(lm)) { lm.disabled = false; lm.textContent = "Load More"; }
+  });
+  if (la) la.addEventListener("click", loadWholeProfile);
+  if (stop) stop.addEventListener("click", () => { st.stopAll = true; });
+  if (dl) dl.addEventListener("click", async () => {
+    const chosen = st.videos.filter((v) => st.selected.has(v.id));
+    if (!chosen.length) { toast("Tick at least one video first."); return; }
+    st.downloading = true;
+    dl.disabled = true;
+    let done = 0;
+    for (const v of chosen) {
+      dl.textContent = "Downloading " + (done + 1) + " of " + chosen.length + "…";
+      const cardBtn = resultEl.querySelector('.v-dl[data-id="' + v.id + '"]') || dl;
+      await downloadProfileItem(cardBtn, v, "video");
+      done++;
+      await sleep(500);
+    }
+    st.downloading = false;
+    dl.disabled = false;
+    dl.textContent = "Saved ✓ " + done + " videos";
+    toast("Downloaded " + done + " videos without watermark");
+    setTimeout(updateProfileBar, 2400);
+  });
+}
+async function handleProfile(handle) {
+  showStatus("info", '<span class="spinner"></span>Loading @' + esc(handle) + " profile…");
+  try {
+    const page = await fetchProfilePage(handle, "0", 15, true);
+    const seen = new Set();
+    const videos = (page.videos || []).filter((v) => {
+      if (!v.id || seen.has(v.id)) return false;
+      seen.add(v.id); return true;
+    });
+    profileState = {
+      handle,
+      sec_uid: page.sec_uid || (page.profile && page.profile.sec_uid) || "",
+      profile: page.profile || { unique_id: handle, nickname: handle },
+      videos,
+      cursor: page.cursor || "",
+      hasMore: !!page.hasMore,
+      selected: new Set(),
+      loadingAll: false, stopAll: false, loadingPage: false, downloading: false,
+    };
+    hideStatus();
+    renderProfile();
+    resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch (e) {
+    showError(e.message, () => handleProfile(handle));
+  }
+}
+
+// ---------- main run ----------
+async function run() {
+  const parsed = parseInput(inputEl.value);
+  if (parsed.type === "invalid") {
+    showError(mode === "profile"
+      ? "Enter a TikTok @username or paste a profile link."
+      : "Paste a valid TikTok link first — video, photo post, or short link.");
+    inputEl.focus();
+    return;
+  }
+  if (parsed.type === "profile") {
+    if (mode !== "profile") setMode("profile");
+    saveHistory("@" + parsed.handle);
+    goBtn.disabled = true;
+    try { await handleProfile(parsed.handle); } finally { goBtn.disabled = false; }
+    return;
+  }
+  if (mode === "profile") setMode("video");
+  saveHistory(parsed.url);
+  goBtn.disabled = true;
+  try { await handlePost(parsed.url); } finally { goBtn.disabled = false; }
+}
+
+setMode("video");
+renderHistory();
+</script>
+</body>
+</html>
